@@ -1,6 +1,6 @@
 [app]
-title = Lottery
-package.name = mylottery
+title = Kukish Lottery
+package.name = kukishlottery
 package.domain = org.example
 source.dir = .
 source.include_exts = py,json
@@ -13,13 +13,11 @@ fullscreen = 0
 
 android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 
-# ⬇ ФИКС: жёстко задаём версии SDK/build-tools
-android.api = 34
+android.api = 33
 android.minapi = 21
 android.ndk_api = 21
-android.build_tools_version = 34.0.0
-android.archs = arm64-v8a, armeabi-v7a
 android.ndk = 25b
+android.archs = arm64-v8a, armeabi-v7a
 
 log_level = 2
 warn_on_root = 1
