@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py,json
 version = 0.1
 
-requirements = python3==3.13.9,hostpython3==3.13.9,kivy==2.3.2
+requirements = python3==3.13.9,hostpython3==3.13.9,kivy==2.3.2,pyjnius
 
 orientation = portrait
 fullscreen = 0
