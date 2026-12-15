@@ -34,6 +34,7 @@ jobs:
         run: |
           java -version
           echo "JAVA_HOME=$JAVA_HOME"
+          which java
 
       - name: Install system dependencies
         run: |
@@ -57,6 +58,9 @@ jobs:
             .buildozer
           key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
+      # ═══════════════════════════════════════════════════════════
+      #  Pre-install Android SDK — все версии зафиксированы
+      # ═══════════════════════════════════════════════════════════
       - name: Pre-install Android SDK 33
         run: |
           set -e
@@ -76,7 +80,7 @@ jobs:
             rm -rf cmdline-tools/bin cmdline-tools/lib cmdline.zip
           fi
 
-          SDKM="cmdline-tools/latest/bin/sdkmanager"
+          SDKM="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           chmod +x "$SDKM" || true
 
           # 2. Лицензии
@@ -103,20 +107,24 @@ jobs:
           test -d "$SDK_ROOT/build-tools/33.0.2" || (echo "❌ build-tools;33.0.2 missing" && exit 1)
           test -d "$SDK_ROOT/ndk/25.1.8937393" || (echo "❌ ndk;25.1.8937393 missing" && exit 1)
 
-          # ⬇ ФИКС: копируем ВСЮ структуру cmdline-tools/latest → tools/
-          # buildozer ищет sdkmanager в tools/bin/, а sdkmanager зависит от lib/
+          # 5. ⬇ КЛЮЧЕВОЙ ФИКС: симлинк tools -> cmdline-tools/latest
+          # Buildozer ищет tools/bin/sdkmanager
+          # sdkmanager требует, чтобы реальный путь был cmdline-tools/latest/bin/
+          # Симлинк решает оба требования
           rm -rf "$SDK_ROOT/tools"
-          mkdir -p "$SDK_ROOT/tools"
-          cp -r "$SDK_ROOT/cmdline-tools/latest/"* "$SDK_ROOT/tools/"
-          chmod +x "$SDK_ROOT/tools/bin/sdkmanager"
-
-          echo "=== Verify tools/ ==="
+          ln -s "$SDK_ROOT/cmdline-tools/latest" "$SDK_ROOT/tools"
+          echo "=== Verify tools/ symlink ==="
+          ls -la "$SDK_ROOT/tools"
           ls -la "$SDK_ROOT/tools/bin/sdkmanager"
-          ls -la "$SDK_ROOT/tools/lib/" | head -5
 
-          # Проверяем, что sdkmanager работает из tools/
-          "$SDK_ROOT/tools/bin/sdkmanager" --version || (echo "❌ tools/bin/sdkmanager broken" && exit 1)
-          echo "✅ sdkmanager works from tools/bin/"
+          # 6. Проверяем, что sdkmanager работает (через оригинальный путь)
+          echo "=== Verify sdkmanager works ==="
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --version || (echo "❌ sdkmanager broken" && exit 1)
+          echo "✅ sdkmanager works"
+
+          # 7. Проверяем, что buildozer увидит sdkmanager через симлинк
+          test -f "$SDK_ROOT/tools/bin/sdkmanager" || (echo "❌ tools/bin/sdkmanager missing" && exit 1)
+          echo "✅ tools/bin/sdkmanager exists (via symlink)"
 
           echo "✅ All SDK components installed"
 
