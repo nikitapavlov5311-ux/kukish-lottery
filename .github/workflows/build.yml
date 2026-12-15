@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.10'
 
-      # ⬇ КЛЮЧЕВОЙ ФИКС №1: setup-java правильно настраивает JAVA_HOME и PATH
+      # ⬇ ФИКС №1: Java 17 (sdkmanager скомпилирован под 17)
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -35,26 +35,20 @@ jobs:
         run: |
           java -version
           echo "JAVA_HOME=$JAVA_HOME"
-          echo "PATH=$PATH"
-          which java
 
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            git zip unzip \
+            git zip unzip wget \
             autoconf libtool pkg-config zlib1g-dev \
             libncurses5-dev libncursesw5-dev cmake libffi-dev \
-            libssl-dev automake \
-            wget unzip
+            libssl-dev automake
 
       - name: Install buildozer + cython
         run: |
           python -m pip install --upgrade pip
           python -m pip install buildozer "cython==0.29.33"
-
-      - name: Show buildozer version
-        run: buildozer --version
 
       - name: Cache buildozer dirs
         uses: actions/cache@v4
@@ -63,10 +57,8 @@ jobs:
             ~/.buildozer
             .buildozer
           key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
 
-      # ⬇ КЛЮЧЕВОЙ ФИКС №2: полный номер NDK + build-tools 33.0.2
+      # ⬇ ФИКС №2: полный номер NDK + build-tools 33.0.2 + sdkmanager в tools/bin
       - name: Pre-install Android SDK 33
         run: |
           set -e
@@ -74,6 +66,7 @@ jobs:
           mkdir -p "$SDK_ROOT/cmdline-tools"
           cd "$SDK_ROOT"
 
+          # 1. Скачиваем command-line tools
           if [ ! -d "cmdline-tools/latest/bin" ]; then
             echo "⬇ Downloading Android command-line tools..."
             wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline.zip
@@ -88,9 +81,11 @@ jobs:
           SDKM="cmdline-tools/latest/bin/sdkmanager"
           chmod +x "$SDKM" || true
 
+          # 2. Лицензии
           echo "✔ Accepting licenses..."
           yes | "$SDKM" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
 
+          # 3. Устанавливаем пакеты (полные версии)
           echo "⬇ Installing SDK packages..."
           "$SDKM" --sdk_root="$SDK_ROOT" \
             "platform-tools" \
@@ -98,6 +93,7 @@ jobs:
             "build-tools;33.0.2" \
             "ndk;25.1.8937393"
 
+          # 4. Проверки
           echo "=== Installed platforms ==="
           ls -la "$SDK_ROOT/platforms/"
           echo "=== Installed build-tools ==="
@@ -108,9 +104,16 @@ jobs:
           test -d "$SDK_ROOT/platforms/android-33" || (echo "❌ platforms;android-33 missing" && exit 1)
           test -d "$SDK_ROOT/build-tools/33.0.2" || (echo "❌ build-tools;33.0.2 missing" && exit 1)
           test -d "$SDK_ROOT/ndk/25.1.8937393" || (echo "❌ ndk;25.1.8937393 missing" && exit 1)
+
+          # ⬇ ФИКС №3: buildozer ищет sdkmanager в tools/bin/
+          mkdir -p "$SDK_ROOT/tools/bin"
+          cp "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "$SDK_ROOT/tools/bin/sdkmanager"
+          chmod +x "$SDK_ROOT/tools/bin/sdkmanager"
+          echo "✅ sdkmanager copied to tools/bin"
+
           echo "✅ All SDK components installed"
 
-      - name: Show buildozer.spec (debug)
+      - name: Show buildozer.spec
         run: cat buildozer.spec
 
       - name: Build APK
@@ -122,9 +125,9 @@ jobs:
       - name: Find APK
         if: always()
         run: |
-          echo "=== bin/ contents ==="
+          echo "=== bin/ ==="
           ls -la bin/ 2>/dev/null || echo "bin/ not found"
-          echo "=== All APKs ==="
+          echo "=== all APKs ==="
           find . -name "*.apk" -type f 2>/dev/null || true
 
       - name: Upload APK
@@ -136,7 +139,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload build log (on failure)
+      - name: Upload build logs (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
