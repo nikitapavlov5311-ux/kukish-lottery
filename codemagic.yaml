@@ -1,6 +1,6 @@
 workflows:
   android-lottery:
-    name: Lottery Android APK
+    name: Kukish Lottery
     instance_type: linux_x2
     max_build_duration: 60
     environment:
