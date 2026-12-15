@@ -19,7 +19,6 @@ android.ndk_api = 21
 android.ndk = 25b
 android.archs = arm64-v8a, armeabi-v7a
 
-# ⬇ КЛЮЧЕВОЙ ФИКС: buildozer не трогает установленный SDK
 android.skip_update = True
 
 log_level = 2
