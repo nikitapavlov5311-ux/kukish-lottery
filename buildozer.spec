@@ -19,9 +19,9 @@ android.minapi = 21
 android.ndk = 25b
 android.sdk = 24
 
-# Key: lock a stable version, disable automatic updates
+# Key changes: do not skip updates, lock stable build-tools
+android.skip_update = False
 android.build_tools_version = 35.0.0
-android.skip_update = True
 android.accept_sdk_license = True
 
 android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
