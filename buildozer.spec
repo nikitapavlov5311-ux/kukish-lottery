@@ -1,28 +1,33 @@
 [app]
-title = Kukish Lottery
-package.name = kukishlottery
-package.domain = org.example
-source.dir = .
-source.include_exts = py,json
-version = 0.1
+title = Lottery Premium
+package.name = lottery_premium
+package.domain = org.lottery
 
-requirements = python3==3.13.9,hostpython3==3.13.9,kivy==2.3.2,pyjnius==1.7.0
+source.dir = .
+source.include_exts = py,png,jpg,kv,json,txt
+source.exclude_exts = pyc,pyo,gitignore,md
+
+version = 1.0
+
+requirements = python3,kivy
 
 orientation = portrait
 fullscreen = 0
 
-android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
-
+# Android configuration
 android.api = 33
 android.minapi = 21
-android.ndk_api = 21
 android.ndk = 25b
-android.archs = arm64-v8a, armeabi-v7a
+android.sdk = 24
+android.buildtools = 30.0.3
+android.use_aapt2 = True
 
-android.skip_update = True
+# Your app reads and writes players.json, requiring storage permissions
+android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
+android.storage = true
 
-log_level = 2
-warn_on_root = 1
+# Debug build (GitHub Actions artifacts can be installed directly)
+android.debug = 1
 
 [buildozer]
 log_level = 2
