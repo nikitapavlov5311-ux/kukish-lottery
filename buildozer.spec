@@ -14,17 +14,16 @@ requirements = python3,kivy
 orientation = portrait
 fullscreen = 0
 
-# Android core configuration
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
 android.sdk = 24
-
-# Key: lock a stable build-tools version, do not use rc version
 android.build_tools_version = 35.0.0
-android.skip_update = True
 
-# players.json needs read/write permissions
+# Key: do not skip updates, let Buildozer download SDK itself
+android.skip_update = False
+android.accept_sdk_license = True
+
 android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 android.storage = true
 
