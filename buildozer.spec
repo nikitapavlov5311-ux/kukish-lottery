@@ -19,14 +19,14 @@ android.api = 33
 android.minapi = 21
 android.ndk = 25b
 android.sdk = 24
-android.buildtools = 30.0.3
-android.use_aapt2 = True
+android.build_tools_version = 35.0.0
+android.skip_update = True
 
 # Your app reads and writes players.json, requiring storage permissions
 android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 android.storage = true
 
-# Debug build (GitHub Actions artifacts can be installed directly)
+# Debug build
 android.debug = 1
 
 [buildozer]
