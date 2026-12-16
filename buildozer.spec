@@ -18,10 +18,10 @@ android.api = 33
 android.minapi = 21
 android.ndk = 25b
 android.sdk = 24
-android.build_tools_version = 35.0.0
 
-# Key: do not skip updates, let Buildozer download SDK itself
-android.skip_update = False
+# Key: lock a stable version, disable automatic updates
+android.build_tools_version = 35.0.0
+android.skip_update = True
 android.accept_sdk_license = True
 
 android.permissions = WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
