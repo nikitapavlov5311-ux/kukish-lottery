@@ -52,6 +52,7 @@ jobs:
           mv cmdline-tools/* "$ANDROID_SDK_ROOT/cmdline-tools/latest/"
 
      
+     
       - name: Install Android SDK packages
         run: |
           yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_SDK_ROOT" --licenses
@@ -61,8 +62,16 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          mkdir -p "$ANDROID_SDK_ROOT/tools"
-          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools/latest" "$ANDROID_SDK_ROOT/tools"
+          mkdir -p "$ANDROID_SDK_ROOT/tools/bin"
+
+          ln -sfn "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
+
+          chmod +x "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
+
+          echo "Checking sdkmanager..."
+          ls -l "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
+          test -x "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
 
 
       - name: Build APK
